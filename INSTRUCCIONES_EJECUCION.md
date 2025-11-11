@@ -1,219 +1,402 @@
-# Instrucciones de Ejecución - Tarea 2
+# Instrucciones de Ejecución
 
-Este documento explica cómo ejecutar los 3 componentes del proyecto: el servidor Java TCP, el proxy HTTP y el cliente web.
+Este documento explica cómo ejecutar los 3 componentes del proyecto: servidor Java TCP, proxy HTTP y cliente web.
 
 ## Prerrequisitos
 
+Necesitas tener instalado:
+
 1. **Java JDK 11 o superior**
    - Verificar: `java -version`
-   - Descargar desde: https://adoptium.net/
+   - Descargar: https://adoptium.net/ o https://www.oracle.com/java/
 
 2. **Node.js 14 o superior**
-   - Verificar: `node -v`
-   - Descargar desde: https://nodejs.org/
+   - Verificar: `node -v` y `npm -v`
+   - Descargar: https://nodejs.org/ (recomendado LTS)
 
-3. **Gradle** (opcional, el wrapper está incluido)
-   - El proyecto incluye Gradle Wrapper (`gradlew`)
+3. **Gradle** (opcional)
+   - El proyecto trae Gradle Wrapper, así que no necesitas instalarlo
+   - Si quieres instalarlo: https://gradle.org/
 
-## Paso 1: Iniciar el Servidor Java TCP (Puerto 5000)
+4. **PostgreSQL** (opcional)
+   - Solo si quieres usar base de datos en lugar de memoria
 
-El servidor Java maneja toda la lógica de negocio y persistencia de datos.
+## Instalación
 
-### Opción A: Usando Gradle Wrapper (Recomendado)
+Primero instala las dependencias:
 
-\`\`\`bash
-# En Windows
-cd server
-gradlew.bat run
+### Dependencias del proxy
 
-# En Linux/Mac
-cd server
-./gradlew run
-\`\`\`
-
-### Opción B: Usando Gradle instalado
-
-\`\`\`bash
-cd server
-gradle run
-\`\`\`
-
-**Salida esperada:**
-\`\`\`
-Servidor TCP iniciado en el puerto 5000
-Esperando conexiones...
-\`\`\`
-
-**Nota:** Deja esta terminal abierta. El servidor debe permanecer ejecutándose.
-
----
-
-## Paso 2: Iniciar el Proxy HTTP (Puerto 3001)
-
-El proxy traduce peticiones HTTP del cliente web a mensajes TCP para el servidor Java.
-
-Abre una **nueva terminal**:
-
-\`\`\`bash
+```bash
 cd proxy
 npm install
-npm start
-\`\`\`
+cd ..
+```
 
-**Salida esperada:**
-\`\`\`
-Proxy HTTP iniciado en puerto 3001
-Conectando al servidor TCP en localhost:5000...
-\`\`\`
+Esto instala express, cors y nodemon.
 
-**Nota:** El proxy necesita que el servidor Java esté ejecutándose. Si ves errores de conexión, verifica que el servidor Java esté activo.
+### Dependencias del cliente
+
+```bash
+cd client
+npm install
+cd ..
+```
+
+Esto instala axios, webpack y sus plugins.
+
+## Ejecución
+
+IMPORTANTE: Debes iniciar los componentes en este orden, porque cada uno depende del anterior.
+
+### Paso 1: Servidor Java (Puerto 5000)
+
+El servidor Java maneja toda la lógica y los datos.
+
+**Opción A: Con Gradle Wrapper (recomendado)**
+
+Windows:
+```bash
+cd server
+gradlew.bat run
+```
+
+Linux/Mac:
+```bash
+cd server
+./gradlew run
+```
+
+**Opción B: Con Gradle instalado**
+
+```bash
+cd server
+gradle run
+```
+
+**Qué deberías ver:**
+```
+Servidor TCP iniciado en el puerto 5000
+Esperando conexiones...
+```
+
+**Importante:** Deja esta terminal abierta, el servidor debe seguir corriendo.
 
 ---
 
-## Paso 3: Abrir el Cliente Web
+### Paso 2: Proxy HTTP (Puerto 3001)
 
-El cliente web es una aplicación HTML/CSS/JavaScript puro que se comunica con el proxy.
+El proxy convierte las peticiones HTTP del cliente a mensajes TCP para el servidor Java.
 
-### Opción A: Servidor HTTP con Python (Recomendado)
+Abre una **nueva terminal** (no cierres la del servidor):
 
-\`\`\`bash
+```bash
+cd proxy
+npm start
+```
+
+**Qué deberías ver:**
+```
+Proxy HTTP iniciado en puerto 3001
+Conectando al servidor TCP en localhost:5000...
+Conexión establecida con el servidor TCP
+```
+
+**Si no conecta:**
+- Verifica que el servidor Java esté corriendo
+- Revisa que el puerto 5000 esté libre
+
+**Importante:** Deja esta terminal abierta también.
+
+---
+
+### Paso 3: Cliente Web
+
+El cliente es una página web que se comunica con el proxy.
+
+**Opción A: Con Webpack (recomendado)**
+
+Abre otra terminal nueva:
+
+```bash
+cd client
+npm start
+```
+
+O:
+```bash
+npm run dev
+```
+
+Deberías ver algo como:
+```
+webpack compiled successfully
+```
+
+Y el navegador se abre automáticamente en `http://localhost:8080`
+
+**Opción B: Con Python**
+
+```bash
 cd client
 python -m http.server 8080
-\`\`\`
+```
 
-Luego abre en tu navegador: **http://localhost:8080**
+Luego abre manualmente: http://localhost:8080
 
-### Opción B: Servidor HTTP con Node.js
+**Opción C: Con Node.js**
 
-\`\`\`bash
+```bash
 cd client
 npx http-server -p 8080
-\`\`\`
+```
 
-Luego abre en tu navegador: **http://localhost:8080**
+Luego abre manualmente: http://localhost:8080
 
-### Opción C: Abrir directamente el archivo
+**Opción D: Abrir directamente**
 
-Simplemente abre el archivo `client/index.html` con doble clic o desde tu navegador.
+Abre `client/index.html` con el navegador.
 
-**Nota:** Algunos navegadores pueden tener restricciones CORS al abrir archivos locales. Es mejor usar un servidor HTTP.
+**Nota:** Algunos navegadores tienen problemas con CORS al abrir archivos locales, mejor usa un servidor HTTP.
 
 ---
 
 ## Resumen de Puertos
 
-- **Puerto 5000**: Servidor Java TCP (backend)
-- **Puerto 3001**: Proxy HTTP (intermediario)
-- **Puerto 8080**: Cliente Web (opcional, solo si usas servidor HTTP)
+- Puerto 5000: Servidor Java TCP
+- Puerto 3001: Proxy HTTP
+- Puerto 8080: Cliente Web
 
----
+## Orden de Ejecución
 
-## Orden de Ejecución Importante
+El orden es importante:
 
-1. **Primero:** Servidor Java (puerto 5000)
-2. **Segundo:** Proxy HTTP (puerto 3001) - necesita el servidor Java activo
-3. **Tercero:** Cliente Web en el navegador
+```
+1. Servidor Java (5000)  ← PRIMERO
+2. Proxy HTTP (3001)     ← SEGUNDO (necesita el servidor)
+3. Cliente Web (8080)    ← TERCERO (necesita el proxy)
+```
 
----
+## Cómo usar el cliente
 
-## Uso del Cliente Web
+Una vez que todo esté corriendo:
 
 1. **Registrar usuario:**
-   - Introduce un nombre de usuario
-   - Haz clic en "Registrar"
+   - Escribe un nombre de usuario
+   - Click en "Registrar"
 
 2. **Iniciar sesión:**
-   - Introduce tu nombre de usuario
-   - Haz clic en "Iniciar Sesión"
+   - Escribe tu nombre de usuario
+   - Click en "Iniciar Sesión"
 
 3. **Crear grupo:**
-   - Haz clic en "Crear Grupo"
-   - Introduce el nombre del grupo
-   - Añade miembros separados por comas
+   - Click en "Crear Grupo"
+   - Escribe el nombre del grupo
+   - Escribe los miembros separados por comas (ej: usuario1, usuario2)
+   - Click en "Crear"
 
 4. **Enviar mensaje:**
    - Selecciona un usuario o grupo de la lista
-   - Escribe tu mensaje
-   - Presiona Enter o haz clic en "Enviar"
+   - Escribe el mensaje
+   - Enter o click en "Enviar"
 
 5. **Ver historial:**
    - Selecciona un usuario o grupo
-   - El historial se carga automáticamente
-
----
+   - El historial se carga solo
 
 ## Solución de Problemas
 
 ### El servidor Java no inicia
 
-\`\`\`bash
-# Verificar versión de Java
+**Problemas comunes:**
+- "java: command not found" → No tienes Java instalado
+- "UnsupportedClassVersionError" → Versión de Java muy antigua
+- Puerto 5000 ocupado → Otra aplicación está usando el puerto
+
+**Soluciones:**
+
+1. Verificar Java:
+```bash
 java -version
+```
+Debe ser 11 o superior. Si no, instala desde https://adoptium.net/
 
-# Debe ser Java 11 o superior
-# Si no está instalado, descargar desde https://adoptium.net/
-\`\`\`
+2. Verificar puerto 5000:
+```bash
+# Windows
+netstat -ano | findstr :5000
 
-### El proxy no conecta con el servidor
+# Linux/Mac
+lsof -i :5000
+```
+Si está ocupado, cierra la aplicación que lo usa o cambia el puerto.
 
-1. Verifica que el servidor Java esté ejecutándose
-2. Verifica que el puerto 5000 no esté en uso por otra aplicación
-3. Revisa los logs del servidor para ver errores
+3. Permisos en Linux/Mac:
+```bash
+chmod +x gradlew
+```
 
-### El cliente web no se comunica con el proxy
+### El proxy no conecta
 
-1. Verifica que el proxy esté ejecutándose en el puerto 3001
-2. Abre la consola del navegador (F12) para ver errores
-3. Verifica que no haya bloqueadores de popup o extensiones que interfieran
+**Problemas comunes:**
+- "ECONNREFUSED" o "Connection refused"
+- No puede conectar al servidor TCP
+
+**Soluciones:**
+
+1. Verifica que el servidor Java esté corriendo
+   - Debe decir "Servidor TCP iniciado en el puerto 5000"
+
+2. Verifica el puerto 5000:
+```bash
+# Windows
+netstat -ano | findstr :5000
+
+# Linux/Mac
+lsof -i :5000
+```
+
+3. Revisa la configuración en `proxy/server.js`:
+   - `TCP_SERVER_HOST` debe ser `'localhost'`
+   - `TCP_SERVER_PORT` debe ser `5000`
+
+4. Revisa los logs del servidor Java por errores
+
+### El cliente no se comunica con el proxy
+
+**Problemas comunes:**
+- "Failed to fetch" en la consola
+- Error de CORS
+- Error 404 o 500
+
+**Soluciones:**
+
+1. Verifica que el proxy esté corriendo
+   - Debe decir "Proxy HTTP iniciado en puerto 3001"
+
+2. Abre la consola del navegador:
+   - F12 o Ctrl+Shift+I (Windows/Linux) / Cmd+Option+I (Mac)
+   - Ve a la pestaña Console para ver errores
+   - Ve a Network para ver las peticiones
+
+3. Verifica la URL en `client/js/api.js`:
+   - Debe ser `http://localhost:3001`
+
+4. Verifica CORS en `proxy/server.js`:
+   - Debe tener `cors()` configurado
+
+5. Desactiva extensiones del navegador que puedan interferir
 
 ### Error: "Cannot find module"
 
-\`\`\`bash
+**Soluciones:**
+
+1. Reinstalar dependencias del proxy:
+```bash
 cd proxy
 rm -rf node_modules
+rm package-lock.json
 npm install
-\`\`\`
+```
 
----
+2. Reinstalar dependencias del cliente:
+```bash
+cd client
+rm -rf node_modules
+rm package-lock.json
+npm install
+```
+
+3. Verificar Node.js:
+```bash
+node -v
+```
+Debe ser 14 o superior.
+
+### Puerto ocupado
+
+**Error:** "EADDRINUSE: address already in use"
+
+**Soluciones:**
+
+1. Ver qué proceso usa el puerto:
+```bash
+# Windows
+netstat -ano | findstr :PUERTO
+
+# Linux/Mac
+lsof -i :PUERTO
+```
+
+2. Cerrar el proceso:
+```bash
+# Windows (reemplaza PID)
+taskkill /PID PID /F
+
+# Linux/Mac
+kill -9 PID
+```
+
+3. O cambia el puerto en la configuración del componente
 
 ## Estructura del Proyecto
 
-\`\`\`
-chatJJJ10/
-├── server/              # Servidor Java TCP (Tarea 1)
-│   ├── src/
-│   ├── build.gradle     # Configuración de Gradle
-│   └── gradlew          # Gradle Wrapper
+```
+chat-JJJ-2.0/
+├── server/              # Servidor Java TCP
+│   ├── src/main/java/   # Código Java
+│   ├── build.gradle
+│   └── gradlew
 │
-├── proxy/               # Proxy HTTP con Express (Tarea 2)
+├── proxy/               # Proxy HTTP
 │   ├── server.js
 │   └── package.json
 │
-└── client/              # Cliente web HTML/CSS/JS (Tarea 2)
-    ├── index.html
-    ├── styles/
-    └── js/
-\`\`\`
+├── client/              # Cliente web
+│   ├── index.html
+│   ├── js/
+│   ├── styles/
+│   └── package.json
+│
+├── INSTRUCCIONES_EJECUCION.md
+└── README.md
+```
+
+## Funcionalidades
+
+### Implementadas
+
+- Registro de usuarios
+- Inicio de sesión
+- Mensajes entre usuarios
+- Crear grupos
+- Mensajes a grupos
+- Ver historial
+- Listar usuarios
+- Guardar datos
+
+### No implementadas
+
+- Notas de voz (necesita tiempo real)
+- Llamadas (necesita tiempo real)
+
+## Verificar que todo funciona
+
+1. Servidor Java dice "Servidor TCP iniciado en el puerto 5000"
+2. Proxy dice "Proxy HTTP iniciado" y "Conexión establecida"
+3. Cliente se abre en el navegador sin errores
+4. Puedes registrar un usuario
+5. Puedes iniciar sesión
+6. Puedes ver la lista de usuarios
+7. Puedes enviar mensajes
+
+Si algo no funciona:
+1. Verifica que tengas todo instalado
+2. Verifica que los puertos estén libres
+3. Revisa los logs de cada componente
+4. Revisa la sección de solución de problemas arriba
+5. Verifica que iniciaste todo en el orden correcto
 
 ---
 
-## Funcionalidades Implementadas (Tarea 2)
-
-- Registro e inicio de sesión de usuarios
-- Crear grupos de chat
-- Enviar mensajes a usuarios individuales
-- Enviar mensajes a grupos
-- Visualizar historial de mensajes
-
-**Funcionalidades NO implementadas (según los requerimientos):**
-- Notas de voz (requiere comunicación en tiempo real)
-- Llamadas (requiere comunicación en tiempo real)
-
----
-
-## Contacto y Soporte
-
-Si tienes problemas ejecutando el proyecto, verifica:
-1. Todos los prerrequisitos están instalados
-2. Los puertos 5000 y 3001 están disponibles
-3. Los logs de cada componente para identificar errores específicos
+2025-II
